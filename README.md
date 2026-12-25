@@ -1,209 +1,216 @@
 # Ashkan Pharmacy
 
-بازطراحی و مهاجرت وب‌سایت داروخانه از HTML/CSS/JavaScript به Next.js با رابط فارسی RTL.
+### Modern Pharmacy Management & E-Commerce Platform
 
-## اجرا
+A full-stack pharmacy platform designed to bring pharmacy operations, inventory management, prescription workflows, and online shopping together in one modern and extensible system.
+
+**Ashkan Pharmacy** demonstrates practical software engineering across frontend development, backend architecture, database design, security, testing, and deployment automation.
+
+---
+
+## Project Overview
+
+Ashkan Pharmacy is an evolving pharmacy management and e-commerce solution built with a modern web technology stack.
+
+The platform aims to streamline pharmacy operations while providing a responsive shopping experience for customers and dedicated workspaces for pharmacists and administrators.
+
+The system supports Persian and English interfaces, including RTL/LTR layout handling.
+
+## Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | Next.js 15, React 19 |
+| Backend | ASP.NET Core Web API |
+| Language | C# / JavaScript |
+| Database | Microsoft SQL Server |
+| ORM | Entity Framework Core |
+| Authentication | JWT-based authentication |
+| API Architecture | RESTful APIs |
+| Web Server | Nginx |
+| Containers | Docker, Docker Compose |
+| CI/CD | GitHub Actions |
+| Testing | Node.js automated tests, Playwright test setup |
+
+## Key Features
+
+### Pharmacy Management
+- Product and medicine catalog management
+- Inventory and stock monitoring
+- Batch and expiration-date tracking
+- Low-stock and expiration alerts
+- Purchasing and supplier workflows
+
+### E-Commerce
+- Product browsing, search, and filtering
+- Shopping cart and wishlist
+- Checkout and order management
+- Coupon and discount support
+
+### Prescription Management
+- Prescription submission workflows
+- Prescription review and pharmacist approval
+- Prescription-related file handling
+- Restrictions on purchasing prescription-required products before approval
+
+### Administration & Operations
+- Role-based access control
+- Administrator and pharmacist dashboards
+- Order and inventory management
+- Accounting-related workflows
+
+### Internationalization
+- Persian and English language support
+- RTL and LTR layout support
+- Extensible localization architecture
+
+### Security & Infrastructure
+- JWT-based authentication
+- Reverse proxy architecture with Nginx
+- HTTPS and security headers
+- Health-check endpoints
+- Structured JSON logging
+- Persistent storage configuration
+- Production deployment configuration
+
+## Architecture
+
+```text
+                    Client Browser
+                          |
+                          v
+                   Nginx Reverse Proxy
+                          |
+                 +--------+--------+
+                 |                 |
+                 v                 v
+           Next.js Frontend   ASP.NET Core API
+                                   |
+                                   v
+                            Entity Framework Core
+                                   |
+                                   v
+                              SQL Server
+```
+
+The application is organized to separate the frontend, API, infrastructure, and persistence concerns.
+
+## Quality Engineering
+
+The project includes automated regression and source-integrity checks, deployment validation, and browser-test infrastructure.
+
+Engineering priorities include:
+
+- Clean Code principles
+- Separation of concerns
+- Maintainable architecture
+- Secure handling of sensitive data
+- Automated regression testing
+- CI workflow integration
+- Controlled deployment and recovery procedures
+
+## Project Structure
+
+```text
+ashkan-pharmacy/
+├── app/                         # Next.js application
+├── backend/
+│   └── src/
+│       └── Ashkan.Pharmacy.Api/
+├── deploy/
+│   └── nginx/
+├── scripts/                     # Deployment and validation scripts
+├── tests/                       # Automated tests
+├── .github/
+│   └── workflows/               # CI workflows
+├── docker-compose.yml
+├── docker-compose.production.yml
+└── README.md
+```
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js (compatible with the project configuration)
+- .NET 10 SDK
+- Microsoft SQL Server
+- Docker Desktop (optional, for containerized deployment)
+
+### Frontend
 
 ```bash
 npm install
 npm run dev
 ```
 
-سپس `http://localhost:3000` را باز کنید.
-
-برای ساخت نسخه Production:
+### Backend
 
 ```bash
-npm run build
-npm start
+dotnet restore
+dotnet run --project backend/src/Ashkan.Pharmacy.Api/Ashkan.Pharmacy.Api.csproj
 ```
 
-## امکانات پیاده‌سازی‌شده
+Configure the database connection and required environment variables before running the application.
 
-- رابط واکنش‌گرا با طراحی تازه و زبان فارسی/RTL
-- کاتالوگ نمونه محصولات، دسته‌بندی، جستجو و مرتب‌سازی قیمت
-- سبد خرید تعاملی با تغییر تعداد، حذف اقلام و نگهداری در `localStorage`
-- انتخاب فایل نسخه با اعتبارسنجی فرمت و حجم
-- متادیتای پایه SEO، Open Graph، canonical، robots و sitemap
-- داده ساختاریافته Schema.org از نوع Pharmacy
-- رعایت `prefers-reduced-motion` و اصول اولیه دسترس‌پذیری
+Refer to the deployment documentation for production configuration.
 
-## نکات مهم پیش از انتشار تجاری
+## Production & Deployment
 
-این پروژه در حال حاضر **Frontend demo** است. اطلاعات محصول و قیمت‌ها نمونه‌اند. سبد خرید فقط در مرورگر ذخیره می‌شود. فایل نسخه انتخاب‌شده به سرور ارسال نمی‌شود. پرداخت، حساب کاربری، موجودی، سفارش واقعی، ارسال، پنل داروساز و API هنوز پیاده‌سازی نشده‌اند.
+The repository includes a production-oriented deployment setup featuring:
 
-برای بهره‌برداری واقعی باید بک‌اند امن، پایگاه داده، احراز هویت، مدیریت موجودی و سفارش، درگاه پرداخت، ذخیره‌سازی خصوصی نسخه‌ها، کنترل دسترسی، ثبت رویداد و سیاست حفظ حریم خصوصی اضافه شود. عرضه و فروش دارو و رسیدگی به نسخه باید با مجوزها و الزامات قانونی محل فعالیت انجام شود. از قرار دادن اطلاعات حساس بیمار در نسخه نمایشی خودداری کنید.
+- Docker Compose production topology
+- Nginx reverse proxy
+- HTTPS configuration
+- Environment validation
+- Health checks
+- Persistent application and database storage
+- Backup and recovery guidance
 
-## تنظیم دامنه برای SEO
+**Important:** Production deployment requires environment-specific secrets, valid TLS certificates, and a reviewed and applied EF Core migration baseline. A complete production go-live has not yet been verified.
 
-متغیر محیطی `NEXT_PUBLIC_SITE_URL` را در محیط استقرار روی آدرس نهایی سایت تنظیم کنید؛ مقدار پیش‌فرض `https://example.com` صرفاً placeholder است.
+## Current Development Status
 
-## فاز دوم: بک‌اند و دیتابیس
+**Status: Active Development**
 
-- Backend: ASP.NET Core Web API (.NET 8)
-- Database: SQL Server + Entity Framework Core
-- Backend solution: `backend/Ashkan.Pharmacy.sln` (قابل باز شدن در Visual Studio 2022)
-- API docs: `https://localhost:7001/swagger` در محیط Development
-- API health: `https://localhost:7001/health`
+The core platform, application modules, automated quality checks, and deployment foundations are under active development.
 
-ابتدا بک‌اند را طبق `backend/README.md` اجرا کنید، سپس `.env.example` را به `.env.local` کپی کنید. کاتالوگ Next.js در صورت دسترس بودن API از محصولات دیتابیس استفاده می‌کند و در صورت قطع بودن API به داده‌های نمونه بازمی‌گردد. ارسال نسخه و ثبت سفارش API به احراز هویت نیاز دارند؛ رابط ورود/پرداخت در فاز بعدی متصل می‌شود.
+Some integrations and production validation steps remain outstanding, including:
 
-## فاز سوم: پنل مدیریت و داروساز
+- Final EF Core migration generation and database schema validation
+- Real payment gateway integration
+- Production email/SMS provider configuration
+- Licensed Stimulsoft reporting integration
+- Full production environment and end-to-end verification
 
-مسیر پنل: `/admin`
+The repository does not claim these pending integrations are already operational.
 
-- ورود با API موجود `/api/auth/login` و کنترل نقش‌های `Admin` و `Pharmacist`
-- داشبورد شاخص‌ها، فروش روز، سفارش‌های اخیر و موجودی کم
-- جستجوی محصولات و به‌روزرسانی موجودی (فقط Admin)
-- مشاهده سفارش‌ها و تغییر گردش وضعیت
-- فهرست نسخه‌ها، دریافت فایل محافظت‌شده و ثبت نتیجه بررسی (Admin/Pharmacist)
+## Engineering Goals
 
-برای ایجاد مدیر اولیه، مقادیر زیر را در User Secrets پروژه API تنظیم کنید:
-```powershell
-dotnet user-secrets set "BootstrapAdmin:Email" "admin@example.com"
-dotnet user-secrets set "BootstrapAdmin:Password" "A-Strong-Unique-Password-123!"
-dotnet user-secrets set "BootstrapAdmin:FullName" "Ashkan Administrator"
-```
-این مقادیر فقط هنگام راه‌اندازی دیتابیس/Seeder خوانده می‌شوند. گذرواژه واقعی را در مخزن یا فایل appsettings قرار ندهید.
+Ashkan Pharmacy is being developed with a focus on:
 
-پنل مدیریت در این نسخه از access token در `sessionStorage` مرورگر استفاده می‌کند؛ برای انتشار عمومی بهتر است احراز هویت به الگوی BFF با کوکی HttpOnly و CSRF protection منتقل شود.
+- Scalable and maintainable application architecture
+- Reliable business workflows
+- Secure API development
+- Modern and accessible user interfaces
+- Automated quality assurance
+- Deployment readiness
+- Internationalization and localization
 
-## فاز چهارم: تجربه مشتری و تجارت الکترونیک
+## Author
 
-### مسیرهای رابط کاربری
-- `/account` ورود، ثبت‌نام، پروفایل، نشانی‌ها، سفارش‌ها و اعلان‌ها
-- `/checkout` تسویه‌حساب، انتخاب نشانی، کد تخفیف و ثبت سفارش
-- `/account/orders/[id]` جزئیات سفارش
-- `/wishlist` علاقه‌مندی‌ها
-- `/admin` مدیریت کدهای تخفیف نیز به منوی مدیریت اضافه شده است.
+**Ashkan**
 
-### APIهای جدید
-- `GET/PUT /api/customer/profile`
-- `GET/POST /api/customer/addresses`
-- `DELETE /api/customer/addresses/{id}`
-- `GET /api/customer/notifications`
-- `PATCH /api/customer/notifications/{id}/read`
-- `GET/POST /api/wishlist`
-- `POST/DELETE /api/wishlist/{productId}`
-- `POST /api/coupons/validate`
-- `GET /api/payments/methods`
-- `GET /api/payments/mine`
-- `GET /api/orders/{id}`
+Software Engineering Project
 
-### پایگاه داده
-اگر دیتابیس قبلی وجود دارد، فایل `backend/database/phase4-upgrade.sql` را در SQL Server Management Studio روی دیتابیس Ashkan Pharmacy اجرا کنید. در دیتابیس تازه، Seeder با مدل فعلی جدول‌ها را ایجاد می‌کند. در محیط عملیاتی، قبل از انتشار باید این تغییرات به EF Core Migrations رسمی تبدیل و روی staging آزمایش شوند.
+GitHub: [Add your GitHub profile URL]
 
-### پرداخت
-در این نسخه «پرداخت هنگام تحویل» قابل استفاده است. پرداخت آنلاین عمداً غیرفعال است و تراکنش موفق ساختگی تولید نمی‌کند. برای فعال‌سازی آن باید درگاه موردنظر (مثلاً Stripe یا ارائه‌دهنده محلی)، کشور/ارز تسویه و کلیدهای پذیرنده مشخص شوند؛ سپس callback امضاشده، بررسی server-to-server و idempotency پیاده‌سازی شود.
+LinkedIn: [Add your LinkedIn profile URL]
 
-### راه‌اندازی فرانت‌اند
-```bash
-npm install
-npm run dev
-```
-برای ثبت سفارش، ابتدا حساب مشتری بسازید یا وارد شوید. دسترسی API از طریق JWT موجود انجام می‌شود.
+## License
 
-## Phase 5 — Inventory & Procurement
+Choose and add an appropriate open-source or proprietary license before public distribution.
 
-Phase 5 adds multi-warehouse inventory, suppliers, purchase orders, batch and expiry tracking, low-stock/expiry alerts, stock movement audit, and a printable sales/purchasing report. Existing databases must run `backend/database/phase5-upgrade.sql` after the Phase 4 upgrade. See `PHASE-5-INVENTORY-OPERATIONS.md` for details and API routes.
+---
 
-## Phase 6 — Finance & Accounting
-
-Phase 6 adds a double-entry accounting foundation to the pharmacy administration area:
-
-- Chart of accounts for assets, liabilities, equity, income and expenses.
-- Balanced journal entries (debit must equal credit), account balances and a journal ledger.
-- Expense recording with automatic debit to general expenses and credit to the selected cash/bank account.
-- Supplier payment and customer receipt settlement entries.
-- Automatic accounting entry when a purchase receipt is finalized (purchase cost / supplier payable).
-- Automatic cash-sale entry when a cash-on-delivery order is completed (cash / sales income).
-- Period summary for income, expenses, net result, asset/liability movement and entry count.
-
-### Database upgrade
-For an existing Phase 5 database, execute `backend/database/phase6-upgrade.sql` after `phase4-upgrade.sql` and `phase5-upgrade.sql`. For a new database, the startup seeder creates the default chart of accounts.
-
-### Finance API
-All routes require an Admin JWT role:
-- `GET /api/admin/finance/accounts`
-- `POST /api/admin/finance/accounts`
-- `GET /api/admin/finance/entries`
-- `GET /api/admin/finance/summary?from=2026-01-01&to=2026-01-31`
-- `POST /api/admin/finance/expenses`
-- `POST /api/admin/finance/settlements`
-- `POST /api/admin/finance/entries` (manual balanced journal)
-
-### Reporting integration
-The finance summary and journal endpoints provide structured report data suitable for Stimulsoft. The Stimulsoft runtime/package and license are not bundled; add the licensed Stimulsoft .NET and JavaScript viewer/designer packages before enabling native `.mrt` report rendering. Browser printing remains available in the admin UI.
-
-### Accounting scope note
-This phase is a foundational ledger, not a complete tax-compliant general ledger. Purchase receipts and completed COD sales are posted automatically. Online payment settlement, tax/VAT, inventory COGS recognition, bank reconciliation, period closing, and jurisdiction-specific statutory reports require further configuration and a later phase.
-
-## Phase 7 — Advanced Financial Operations
-
-See `PHASE-7-ADVANCED-OPERATIONS.md` for tax profiles, employee/payroll management, journal posting, bank statement reconciliation, report data endpoints, and the SQL Server upgrade script (`backend/database/phase7-upgrade.sql`). The admin workspace is available at `/admin/operations` after signing in.
-
-
-## Phase 8 — FIFO, returns and audit controls
-
-- FIFO cost layers are created from received purchase orders and consumed at checkout in oldest-first order.
-- Sale cost allocations are stored per order line; legacy stock without cost history is explicitly flagged as estimated/unknown.
-- Customer return requests are available from completed order details. Admin/Pharmacist can approve or reject; approved goods enter quarantine and require an Admin inspection release before returning to saleable inventory.
-- Refunds remain pending until a real payment-provider refund workflow is connected.
-- Admin pages: `/admin/phase8` for returns, FIFO valuation and audit events.
-- Run `backend/database/phase8-upgrade.sql` after the Phase 4–7 scripts on an existing database.
-- See `PHASE-8-INTEGRITY-FIFO-RETURNS.md` for API payloads and operational limitations.
-
-
-## Phase 9 — Production Readiness
-
-Phase 9 adds API and authentication rate limiting, Identity lockout, authentication audit events, API/Next.js security headers, database readiness checks, and production-safe schema startup behavior. See `PHASE-9-PRODUCTION-READINESS.md` for deployment configuration and remaining external integrations. No new SQL tables are introduced; Phase 8 `AuditEvents` is reused. Run `backend/database/phase9-upgrade.sql` after Phase 8 for schema validation and an audit-query index. See `DEPLOYMENT-CHECKLIST.md`.
-
-
-## Phase 10 — Secure BFF and deployment
-
-- JWT access tokens are held in an HttpOnly SameSite cookie by the Next.js server; browser code no longer reads/stores bearer tokens.
-- Browser API requests use same-origin `/api/backend/*` proxy routes. Configure `API_INTERNAL_URL` only on the server.
-- Added Docker Compose (SQL Server Express by default), production Dockerfiles, health checks, PowerShell smoke tests, and verified SQL Server backup tooling.
-- See `docs/PHASE-10-DEPLOYMENT-AND-SECURITY.md` before deploying.
-- Payment gateway, SMS/email, and Stimulsoft remain provider/license-dependent and are not represented as live integrations.
-
-## Phase 11 — Session hardening and release quality
-
-- Strict Origin and Fetch Metadata checks protect session mutation and BFF write requests.
-- Expired/malformed JWT sessions are cleared at the BFF boundary.
-- `/api/health` reports end-to-end readiness through the Next.js-to-API-to-database chain.
-- Run the automated security contract tests with `npm test`.
-- Decoded role claims are display hints only; all authorization remains enforced by the API.
-- See `PHASE-11-SECURITY-QUALITY.md` for operational notes.
-
-## Phase 12 — Release Quality Gate
-
-- Automated security regression tests and release validation scripts.
-- GitHub Actions workflow for Node tests, .NET 8 build, and Docker Compose validation.
-- See `PHASE-12-RELEASE-QUALITY.md` for local execution and external integration prerequisites.
-
-
-## Phase 13 — End-to-End Validation
-
-- Live HTTP smoke tests for storefront, readiness, catalogue, categories and access boundaries.
-- Docker-based integration job in GitHub Actions.
-- Run `npm run test:release` and `npm run test:e2e:smoke` against a running stack.
-- See `PHASE-13-END-TO-END-VALIDATION.md`.
-
-
-## Phase 14 — Browser End-to-End Tests
-
-- Playwright tests for storefront, cart, account, anonymous checkout, wishlist and admin access.
-- Docker CI job installs Chromium and runs browser scenarios against the isolated stack.
-- Browser tests intentionally do not submit orders or mutate stock.
-- See `PHASE-14-BROWSER-E2E.md`.
-
-
-## Phase 15 — Integrity & Recovery Assurance
-
-Added source-contract checks for checkout concurrency safeguards, returns/quarantine, prescription validation, accounting structure and role boundaries. Includes a guarded SQL Server backup verification / disposable-test-database restore script. See `PHASE-15-INTEGRITY-RECOVERY.md`.
-
-## Phase 16 — Production Deployment & DevOps
-
-Production Compose behind Nginx/TLS, .NET 10, persistent prescription storage, JSON API logs, trusted proxy forwarding, health endpoints and a restricted SQL application login. Go-live remains gated on a reviewed EF Core migration baseline and real TLS certificates. See `PHASE-16-PRODUCTION-DEPLOYMENT.md`.
-"# ashkan-pharmacy-platform" 
+*Built with a focus on modern software engineering, maintainability, and real-world business workflows.*
