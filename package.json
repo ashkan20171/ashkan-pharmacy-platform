@@ -1,0 +1,30 @@
+{
+  "name": "ashkan-pharmacy",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "node --test",
+    "test:security": "node --test tests/*.test.mjs",
+    "test:release": "node --test tests/*.test.mjs",
+    "check:release": "npm run test:release",
+    "test:e2e:smoke": "node scripts/e2e-smoke.mjs",
+    "test:all": "npm run test:release && npm run test:phase15 && npm run test:phase16 && npm run test:phase17 && npm run test:e2e:smoke && npm run test:browser",
+    "test:browser": "playwright test",
+    "test:phase15": "node --test tests/phase15-integrity.test.mjs",
+    "test:phase16": "node --test tests/phase16-deployment.test.mjs",
+    "test:phase17": "node --test tests/phase17-migrations.test.mjs",
+    "check:production-env": "node scripts/validate-production-env.mjs"
+  },
+  "dependencies": {
+    "next": "^15.2.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.52.0"
+  },
+  "type": "module"
+}

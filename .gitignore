@@ -1,0 +1,11 @@
+node_modules/
+.next/
+out/
+.env*
+!.env.example
+backups/
+.DS_Store
+
+.env.production
+/deploy/nginx/certs/*.pem
+/deploy/nginx/certs/*.key

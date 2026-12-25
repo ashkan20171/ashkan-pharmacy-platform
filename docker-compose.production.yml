@@ -1,0 +1,110 @@
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    networks: [app]
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: ${MSSQL_PID:?Set MSSQL_PID to a SQL Server edition covered by your license}
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env.production}
+    volumes:
+      - sql_data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q 'SELECT 1' || exit 1"]
+      interval: 15s
+      timeout: 8s
+      retries: 20
+      start_period: 45s
+    restart: unless-stopped
+    logging: &default-logging
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    networks: [app]
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__DefaultConnection: "Server=db;Database=AshkanPharmacy;User Id=${MSSQL_APP_USER:?Set MSSQL_APP_USER};Password=${MSSQL_APP_PASSWORD:?Set MSSQL_APP_PASSWORD};TrustServerCertificate=True;Encrypt=True"
+      Jwt__Secret: ${JWT_SECRET:?Set a unique JWT_SECRET of at least 32 bytes}
+      Jwt__Issuer: ${JWT_ISSUER:-AshkanPharmacy}
+      Jwt__Audience: ${JWT_AUDIENCE:-AshkanPharmacyWeb}
+      Cors__Origins__0: ${PUBLIC_ORIGIN:?Set PUBLIC_ORIGIN to the HTTPS website origin}
+      Database__EnsureCreatedOnStartup: "false"
+      BootstrapAdmin__Email: ${BOOTSTRAP_ADMIN_EMAIL:-}
+      BootstrapAdmin__Password: ${BOOTSTRAP_ADMIN_PASSWORD:-}
+      BootstrapAdmin__FullName: ${BOOTSTRAP_ADMIN_FULL_NAME:-Ashkan Administrator}
+      Security__EnableHttpsRedirection: "false"
+      ForwardedHeaders__KnownProxies__0: 172.30.0.10
+    volumes:
+      - prescription_files:/app/App_Data/prescriptions
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/health/ready >/dev/null || exit 1"]
+      interval: 20s
+      timeout: 8s
+      retries: 10
+      start_period: 35s
+    restart: unless-stopped
+    logging: *default-logging
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    networks: [app]
+    environment:
+      NODE_ENV: production
+      API_INTERNAL_URL: http://api:8080
+      PORT: "3000"
+      HOSTNAME: 0.0.0.0
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 8s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+    logging: *default-logging
+
+  proxy:
+    image: nginx:1.27-alpine
+    networks:
+      app:
+        ipv4_address: 172.30.0.10
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./deploy/nginx/certs:/etc/nginx/certs:ro
+    depends_on:
+      web:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1/healthz || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    logging: *default-logging
+
+volumes:
+  sql_data:
+  prescription_files:
+
+networks:
+  app:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24

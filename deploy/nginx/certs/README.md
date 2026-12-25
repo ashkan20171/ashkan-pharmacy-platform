@@ -1,0 +1,1 @@
+Place the valid certificate chain at fullchain.pem and private key at privkey.pem. Never commit private keys. Restrict key permissions on the host.\n

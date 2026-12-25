@@ -1,0 +1,77 @@
+name: Ashkan Pharmacy Quality Gate
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  frontend-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run test:release
+      - run: npm run test:phase15
+      - run: npm run test:phase16
+
+  backend-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet restore backend/Ashkan.Pharmacy.sln
+      - run: dotnet build backend/Ashkan.Pharmacy.sln --no-restore --configuration Release
+
+  compose-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose --env-file .env.example config --quiet
+
+  docker-e2e-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Configure isolated test environment
+        run: |
+          cat > .env <<'EOF'
+          MSSQL_SA_PASSWORD=Ashkan!Phase13_Test_2026
+          JWT_SECRET=AshkanPharmacyPhase13IntegrationTestSecretKey_2026
+          JWT_ISSUER=AshkanPharmacy
+          JWT_AUDIENCE=AshkanPharmacyWeb
+          PUBLIC_ORIGIN=http://localhost:3000
+          MSSQL_PID=Express
+          ASPNETCORE_ENVIRONMENT=Development
+          DATABASE_ENSURE_CREATED_ON_STARTUP=true
+          EOF
+      - name: Build and start stack
+        run: docker compose up -d --build
+      - name: Wait for web readiness
+        run: |
+          for i in $(seq 1 60); do
+            if curl --fail --silent http://localhost:3000/api/health >/dev/null; then break; fi
+            sleep 10
+          done
+          curl --fail --show-error http://localhost:3000/api/health
+      - name: Run live HTTP smoke tests
+        run: npm run test:e2e:smoke
+      - name: Install browser test dependencies
+        run: |
+          npm install
+          npx playwright install --with-deps chromium
+      - name: Run browser end-to-end tests
+        run: npm run test:browser
+      - name: Collect container logs on failure
+        if: failure()
+        run: docker compose logs --no-color
+      - name: Stop stack
+        if: always()
+        run: docker compose down -v
